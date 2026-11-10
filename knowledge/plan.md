@@ -12,7 +12,7 @@ template:
   url: https://dhcraft.org/Promptotyping/promptotyping-document/plan
 status: active
 created: 2026-09-23
-updated: 2026-10-28
+updated: 2026-11-10
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [specification.md, domain.md, architecture.md, testing.md]
@@ -46,7 +46,7 @@ The view reads the refactored RDF since 2026-10-21 (ADR-21, [testing.md](testing
 1. A look at the facsimile viewer on staging, where the tiles come from the object store of the archive as on production ([design.md](design.md#views), [architecture.md](architecture.md#edition-page)).
 2. The header and navigation CSS read `--page-max` through the shared `.container` rule of `template.css`, which a rebuild of the page head may take over.
 3. The phone layout of the edition, drafted on the branch `entwurf-oberflaeche` in both repositories (gams-www as worktree `ZIMLAB/ufbas-entwurf`, tested with `UFBAS_WWW` set to it). The draft puts the tools in a bar at the bottom of the window, the quick search behind a magnifier and the citation closed, with a browser check that requires the edition text on the first screen. A second round moves the view switch into the bar and the source icons to the citation, and the operator accepts it in the local preview before it is merged.
-4. Operator look on staging at the layout below 62rem, at the marks (1.5px, Orte 3px), at page head, entry heading, bookmark and tooltips, and confirmation of the acceptance sheet `op-ufbas-oberflaeche`.
+4. Operator look on staging at the layout below 62rem, at the marks (1.5px, Orte 3px), at page head, entry heading, bookmark and tooltips, and confirmation of the acceptance sheet `local-test-build/abnahme.json` (question `op-ufbas-oberflaeche`). The vault anchor of that name left ACTIVE-WORK on 2026-10-21, where the staging check now stands as a next step of the entry Urfehdebücher der Stadt Basel (`project_id:: ufbas`).
 
 ## Ontology
 
