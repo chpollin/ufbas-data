@@ -12,7 +12,7 @@ template:
   url: https://dhcraft.org/Promptotyping/promptotyping-document/journal
 status: active
 created: 2026-09-23
-updated: 2026-10-28
+updated: 2026-12-25
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [project.md, specification.md, plan.md]
@@ -201,3 +201,7 @@ From `tei-analysis.md` into [data.md](data.md#independent-inventory-of-the-publi
 ## 2026-10-28 verdichtet, knowledge base for the project close
 
 From the knowledge folder at Git base `7631330` into a compact form. `testing.md` names the guarantee of each test file and points to its header comment, `architecture.md` leaves general GAMS behaviour to [../GAMS.md](../GAMS.md#knowledge), `design.md` keeps principles, decisions with reasons and accessibility rules and leaves values to the CSS, `specification.md` condenses the served stories, and the entries above up to 2026-10-26 are cut to their decisions and results. ADRs, requirements, personas, data findings and the dated reports in `snapshots/` are unchanged in substance, and earlier wording is kept in Git.
+
+## 2026-12-25 korrigiert, user stories with identifiers and an occasion
+
+From a review of the stories against Scholar-Centred Design into [specification.md](specification.md#epics-and-user-stories). The stories have the identifiers US-01 to US-15 under their former names, each with an acceptance criterion, a status, its state today and a derivation, and the last one the benefit it lacked. The personas no longer wait for the editors, who are not consulted (ADR-16). The occasion for adopting personas and stories is the planned [user test](testing.md#user-test). The state today is taken from [testing.md](testing.md#stories) and the text of the query, without a run of the tests.

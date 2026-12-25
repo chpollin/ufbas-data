@@ -12,7 +12,7 @@ template:
   url: https://dhcraft.org/Promptotyping/promptotyping-document/specification
 status: draft
 created: 2026-09-24
-updated: 2026-10-28
+updated: 2026-12-25
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 topics: ["[[Scholar-Centered Design]]", "[[Research Persona im Scholar-Centered Design]]", "[[User Stories]]", "[[Decision Records]]"]
@@ -44,7 +44,7 @@ What the presentation layer has to do and why. Requirements and decisions hold f
 
 ## Personas
 
-Two research personas describe the perspectives the Exploration view serves. They follow the research persona of Scholar-Centered Design, with working profiles documented by publications and the edition, no invented names, and the evidence of each statement ([domain.md](domain.md#research-context)). They are hypotheses until the editors at the Departement Geschichte of the University of Basel, or a course using the edition, confirm them.
+Two research personas describe the perspectives the Exploration view serves. They follow the research persona of Scholar-Centered Design, with working profiles documented by publications and the edition, no invented names, and the evidence of each statement ([domain.md](domain.md#research-context)). They are hypotheses until readers who match them, historians of the Departement Geschichte in Basel or a course working with the edition, have tried the view in the planned [user test](testing.md#user-test). The editors are not consulted (ADR-16), so no confirmation is expected from them.
 
 ### Historian of early modern criminal justice
 
@@ -70,37 +70,97 @@ Research goals:
 
 ## Epics and user stories
 
-Each story is a hypothesis until confirmed. Data states whether the TEI carries it ([data.md](data.md#data-quality)), View names the part of the Exploration view that serves it. Which stories the view serves today is kept in [testing.md](testing.md#stories).
+Each story is a proposal of the agent. No reader has adopted one. The occasion for adopting, rewording or dropping them is the planned [user test](testing.md#user-test) with historians of the Departement Geschichte in Basel or a course working with the edition, whose date is open. Status names the task of that test which puts the story to the proof. Data states whether the TEI carries it ([data.md](data.md#data-quality)), View names the part of the Exploration view meant to serve it. Today gives the state in one word, taken from [testing.md](testing.md#stories), which holds the scenario and the gap in detail. The question numbers in the derivations refer to the list in [domain.md](domain.md#research-context).
 
 ### Epic 1 Sanctioning practice (G1, G2)
 
-- Offence and sanction. As a historian who studies sanctioning practice, I want to see for one offence which sanctions were imposed, so that I can tell typical from exceptional judgements and read them. Data at entry level. View, the row of an offence with its sanction profile.
-- Sanctions and modalities. As a historian, I want admonition, threat, exemption and mitigation apart from the sanctions, so that near-universal formulas do not hide the punishments. Data through the derived sanction groups ([domain.md](domain.md#sanctions)). View, a switch in every sanction chart.
-- Gender. As a historian who studies gender and crime, I want every selection split by the gender composition of the offenders, so that I can compare what women and men were punished for. Data yes, mixed entries as a class of their own. View, split bars and a gender facet.
-- Change over time. As a historian, I want offences and sanctions by month from 1563 to 1569, so that I can recognise changes in practice. Data yes, with marked date contradictions. View, timeline.
+- **US-01 Offence and sanction.** As a historian who studies sanctioning practice, I want to see for one offence which sanctions were imposed, so that I can tell typical from exceptional judgements and read them. Data at entry level. View, the row of an offence with its sanction profile.
+  - Accepted when I choose an offence, can say how often each sanction followed it and open an entry that departs from the usual one.
+  - Status: proposal (agent), 2026-12-25, occasion user test, tasks 1 and 8.
+  - Today: met.
+  - Derivation: G1, questions 1 and 3.
+- **US-02 Sanctions and modalities.** As a historian, I want admonition, threat, exemption and mitigation apart from the sanctions, so that near-universal formulas do not hide the punishments. Data through the derived sanction groups ([domain.md](domain.md#sanctions)). View, a switch in every sanction chart.
+  - Accepted when I can tell entries with a punishment from those with an admonition or threat only, and find the mitigated ones.
+  - Status: proposal (agent), 2026-12-25, occasion user test, no task of its own yet.
+  - Today: met.
+  - Derivation: G1 and G5, question 6.
+- **US-03 Gender.** As a historian who studies gender and crime, I want every selection split by the gender composition of the offenders, so that I can compare what women and men were punished for. Data yes, mixed entries as a class of their own. View, split bars and a gender facet.
+  - Accepted when I can state for one offence the numbers for women, men and mixed entries and compare their sanctions.
+  - Status: proposal (agent), 2026-12-25, occasion user test, task 2.
+  - Today: partly met, the offence view has no split.
+  - Derivation: G2, question 2.
+- **US-04 Change over time.** As a historian, I want offences and sanctions by month from 1563 to 1569, so that I can recognise changes in practice. Data yes, with marked date contradictions. View, timeline.
+  - Accepted when I can follow one offence through the years and see which dates are contradictory or missing.
+  - Status: proposal (agent), 2026-12-25, occasion user test, task 3 in part.
+  - Today: partly met, contradictory dates are not marked.
+  - Derivation: G1, question 3 and the warning of the About page.
 
 ### Epic 2 Exclusion and mobility (G3)
 
-- Origin of the banished. As a historian who studies exclusion, I want to compare the origins of banished and other offenders, so that I can see whom the city expelled. Data as normalised place names, a map needs an alignment to an authority. View, ranked list of origins with the banishment filter.
-- Strangers and residents. As a historian, I want to filter by origin, residence and offences such as Vagieren and Betteln, so that I can compare how settled inhabitants and strangers were treated. Data in part, residence is rare. View, facets.
+- **US-05 Origin of the banished.** As a historian who studies exclusion, I want to compare the origins of banished and other offenders, so that I can see whom the city expelled. Data as normalised place names, a map needs an alignment to an authority. View, ranked list of origins with the banishment filter.
+  - Accepted when I can name the most frequent origins of the banished and say whether they differ from those of the other offenders.
+  - Status: proposal (agent), 2026-12-25, occasion user test, no task of its own yet.
+  - Today: partly met, the comparison needs a change of the filter.
+  - Derivation: G3, question 4.
+- **US-06 Strangers and residents.** As a historian, I want to filter by origin, residence and offences such as Vagieren and Betteln, so that I can compare how settled inhabitants and strangers were treated. Data in part, residence is rare. View, facets.
+  - Accepted when I can select offenders by residence and by origin and see how many entries name neither.
+  - Status: proposal (agent), 2026-12-25, occasion user test, no task of its own yet.
+  - Today: partly met, residence has no filter.
+  - Derivation: G3, question 4.
 
 ### Epic 3 Procedure and custody (G4, G5)
 
-- Guards and releases. As a historian of urban administration, I want to see which guard claimed the Turmlöse for which releases per half-year, so that I can reconstruct how custody was administered. Data after the derived normalisation of the marginal notes ([domain.md](domain.md#marginal-notes)). View, claims per claimant and half-year.
-- Detention and deadlines. As a historian, I want the length of detention and the deadlines set in the oath, so that I can judge how long proceedings lasted. Data in part, durations are rare. View, distribution with the share of entries without one.
-- Prior instance and other proceedings. As a historian, I want to filter by prior instance and follow the editors' references to other proceedings of a person, so that I can trace procedural routes and repeat cases. Data through the resolved cross-references ([domain.md](domain.md#persons)). View, facets and links in the entry list.
+- **US-07 Guards and releases.** As a historian of urban administration, I want to see which guard claimed the Turmlöse for which releases per half-year, so that I can reconstruct how custody was administered. Data after the derived normalisation of the marginal notes ([domain.md](domain.md#marginal-notes)). View, claims per claimant and half-year.
+  - Accepted when I choose a guard and a half-year and can open every entry whose marginal note supports the claim.
+  - Status: proposal (agent), 2026-12-25, occasion user test, no task of its own yet.
+  - Today: not met, the query does not read the marginal notes (`gams/query/ufbas.exploration.sparql`).
+  - Derivation: G4, question 5.
+- **US-08 Detention and deadlines.** As a historian, I want the length of detention and the deadlines set in the oath, so that I can judge how long proceedings lasted. Data in part, durations are rare. View, distribution with the share of entries without one.
+  - Accepted when I can give the range of recorded durations and say for how many entries none is recorded.
+  - Status: proposal (agent), 2026-12-25, occasion user test, no task of its own yet.
+  - Today: not met, the query does not read durations and deadlines (`gams/query/ufbas.exploration.sparql`).
+  - Derivation: G4 and G5, question 5.
+- **US-09 Prior instance and other proceedings.** As a historian, I want to filter by prior instance and follow the editors' references to other proceedings of a person, so that I can trace procedural routes and repeat cases. Data through the resolved cross-references ([domain.md](domain.md#persons)). View, facets and links in the entry list.
+  - Accepted when I start from an entry with an editorial reference and reach the other proceeding of the same person.
+  - Status: proposal (agent), 2026-12-25, occasion user test, no task of its own yet.
+  - Today: partly met, the filter exists and the references are not shown.
+  - Derivation: G5, questions 1 and 6.
 
 ### Epic 4 From pattern to entry (G7, G8)
 
-- Reading behind a pattern. As a student, I want to reach the entries behind a bar or a cell with one click, so that I learn how a figure and its cases belong together. Data yes. View, entry list linking into the edition.
-- Gaps in transmission. As a student and as a historian, I want the gaps of the book shown, the cut-out pages and the thin plague months, so that I do not read a gap as a quiet period. Data yes. View, gaps drawn apart in the timeline.
-- What a category means. As a student, I want the definition of a category where I use it, so that I understand what the annotators counted. Data from the glosses. View, the label carries its gloss.
+- **US-10 Reading behind a pattern.** As a student, I want to reach the entries behind a bar or a cell with one click, so that I learn how a figure and its cases belong together. Data yes. View, entry list linking into the edition.
+  - Accepted when I open a typical and an unusual case of one offence from the view and read both in the edition.
+  - Status: proposal (agent), 2026-12-25, occasion user test, task 4.
+  - Today: met.
+  - Derivation: G8 and the use of the edition in teaching ([personas](#teacher-and-student-of-early-modern-sources)).
+- **US-11 Gaps in transmission.** As a student and as a historian, I want the gaps of the book shown, the cut-out pages and the thin plague months, so that I do not read a gap as a quiet period. Data yes. View, gaps drawn apart in the timeline.
+  - Accepted when I can explain the low numbers of early 1567 by the missing pages.
+  - Status: proposal (agent), 2026-12-25, occasion user test, task 3.
+  - Today: met for the cut-out pages and undated entries. The plague months are not marked as such.
+  - Derivation: G7 and the warning of the About page.
+- **US-12 What a category means.** As a student, I want the definition of a category where I use it, so that I understand what the annotators counted. Data from the glosses. View, the label carries its gloss.
+  - Accepted when I can say what the annotators counted as Leichtfertigkeit without leaving the view, also on a phone.
+  - Status: proposal (agent), 2026-12-25, occasion user test, task 6.
+  - Today: partly met, the definition does not reach touch screens and screen readers, and some categories have none.
+  - Derivation: G7.
 
 ### Epic 5 Evidence and reuse (G6)
 
-- Where a figure comes from. As a historian, I want to see which entries and annotations a figure counts and at which level, so that I do not over-interpret it. View, every count unfolds.
-- A citable state. As a historian, I want the selection in the page address, so that I can cite and share it. View, selection in the URL.
-- Taking the selection along. As a researcher reusing the data, I want to put the selection into the Datenkorb or export it. View, Datenkorb takeover and CSV.
+- **US-13 Where a figure comes from.** As a historian, I want to see which entries and annotations a figure counts and at which level, so that I do not over-interpret it. View, every count unfolds.
+  - Accepted when I can say of a number whether it counts entries or persons and open everything it counts.
+  - Status: proposal (agent), 2026-12-25, occasion user test, tasks 7 and 8.
+  - Today: met at the level of entries.
+  - Derivation: G6.
+- **US-14 A citable state.** As a historian, I want the selection in the page address, so that I can cite and share it. View, selection in the URL.
+  - Accepted when a colleague opens my address and sees the same selection.
+  - Status: proposal (agent), 2026-12-25, occasion user test, task 5.
+  - Today: met.
+  - Derivation: G6.
+- **US-15 Taking the selection along.** As a researcher reusing the data, I want to put the selection into the Datenkorb or export it, so that I can continue the analysis with my own tools and annotations. View, Datenkorb takeover and CSV.
+  - Accepted when the exported table holds every selected entry with its categories.
+  - Status: proposal (agent), 2026-12-25, occasion user test, no task of its own yet.
+  - Today: met, without a text excerpt for entries added from the view.
+  - Derivation: G6.
 
 Out of scope are person networks, crime rates and comparisons with other books, and a map before the places are aligned.
 
