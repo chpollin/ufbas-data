@@ -20,6 +20,8 @@ Alle Dateien liegen in diesem Repository, die Pfade gelten ab seinem Hauptordner
 
 ## Vorbereitung
 
+Vor der Umstellung der Produktion werden die alten Seiten mit ihren Daten auf Zenodo archiviert, und das alte RDF der Edition bleibt als eigener Datenstrom mit Datum im Namen in `o:ufbas.1563` erhalten. Die Datei dafür ist `rdf/ufbas.1563.rdf`.
+
 1. VPN einschalten.
 2. `gams-www` nach ZimLab `main` übertragen. Die Commits liegen lokal bereit, die Übertragung übernimmt auf Zuruf der Agent.
 3. In Cirilo in den Voreinstellungen für TEI drei Haken entfernen, nämlich „Upload images“, „Create METS datastream“ und „Overwrite source document with expanded content“. Die Seitenbilder bleiben dadurch Verweise auf das Archiv und werden nicht hochgeladen.
