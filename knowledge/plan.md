@@ -57,7 +57,7 @@ What is built is in [domain.md](domain.md#domain-ontology). Open:
 
 ## Delivery
 
-Production still renders the 2017 site. The update waits until the Exploration view, the facsimile synopsis and the ontology with its RDF and search queries are built (ADR-19). Staging goes first, so that Blazegraph runs the new queries before production does. Every step is the operator's.
+Production still renders the 2017 site. The update waits until the Exploration view, the facsimile synopsis and the ontology with its RDF and search queries are built (ADR-19). Staging goes first where it is reachable, so that Blazegraph runs the new queries before production does. Every step is the operator's. The operator follows the German step list [ANLEITUNG.md](../delivery/ANLEITUNG.md), which also gives the way without staging and the way back.
 
 1. Push of gams-www to ZimLab `main`, after a passing `npm test` in ufbas-data, and sync of the gamsdev mirror.
 2. The settings of [Staging](#staging).
