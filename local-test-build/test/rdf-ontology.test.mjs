@@ -186,6 +186,16 @@ await test('every derived node points to a span, which has text unless its TEI e
   assert.deepEqual(select('SELECT ?n WHERE { ?n a ufbas-ont:Place , ufbas-ont:Span }'), []);
 });
 
+await test('a marginal note that names a guard is a claim also where the TEI leaves out its category', () => {
+  // <note rend="margin"><persName ana="#uf_SchlagwortStadtknecht">Köferlj</persName> - <num>1</num></note>
+  const claims = (id) => select(`SELECT ?name ?n WHERE { ufbas:${id} ufbas-ont:hasMarginalNote ?m . ?m ufbas-ont:claimant ?k .
+    ?k ufbas-ont:nameAsWritten ?name OPTIONAL { ?m ufbas-ont:releasedCount ?n } }`).map((r) => `${r.name} ${r.n || ''}`.trim()).sort();
+  assert.deepEqual(claims('Eintrag-127'), ['Köferlj 1']);
+  // one coded note beside two without the category
+  assert.deepEqual(claims('Eintrag-182'), ['Brucker 1', 'Köferlj 1', 'Uolj 1']);
+  assert.deepEqual(claims('Eintrag-586').filter((c) => c === 'Jocob Ylidorffer'), ['Jocob Ylidorffer']);
+});
+
 await test('every category is one of the taxonomy, and its id prefix names its group', () => {
   const used = select('SELECT DISTINCT ?c WHERE { ?n ufbas-ont:category ?c }').map((r) => r.c);
   assert.deepEqual(used.filter((c) => !c.startsWith(KAT) || !taxonomy.has(local(c))), []);

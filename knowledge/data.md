@@ -96,7 +96,7 @@ Dates whose `@when` contradicts the written date, checked with the Julian weekda
 Markup:
 
 - The Urfehde of a gatekeeper after `Eintrag-188` stands in a `div` without `ana` and `xml:id`, so every count by entry leaves it out. A `p` inside `Eintrag-132` carries `ana="#uf_Eintrag"` and `xml:id="Eintrag-133"`, although it narrates the proceeding of `Eintrag-132`, so the number of entry markers is not the number of proceedings. Both slips are already in the 2016 course files.
-- Twenty marginal notes are encoded without `#uf_Eingangsnotiz`, twelve of them with guard names, and the category of a guard is sometimes wrong (Köferlj as Stadtknecht, Rorer as Oberster Knecht).
+- Twenty marginal notes are encoded without `#uf_Eingangsnotiz`, twelve of them with guard names, which the refactored RDF derives as claims all the same, and the category of a guard is sometimes wrong (Köferlj as Stadtknecht, Rorer as Oberster Knecht).
 - `placeName-564` carries `#Ormalingen` in `@ana` for the reading "Normalingen", where place links use `@ref`, so its role needs interpretation. One `@ref` reads `" #Liestal"`, and references to Modon, Dietisberg, Rapperwil, Intzlingen, Bülach, Laufen, Sursee, Oberderdingen, Appenzell, Stuttgart and Birmenstorf point to ids missing from the place list.
 - The group node Person is used as a category four times (`Person-499`, `Person-1484`, `Person-1488`, `Person-1491`), the other group nodes never. `uf_Eintrag` and `uf_Eingangsnotiz` have no `catDesc`.
 - Some annotated elements are empty, among them `Urfehdeeid-228`, `TatUnrechtmässigesEheversprechen-7` and several gender-coded forenames, so their spans carry no text. Presence of an annotation and recoverable annotated text are separate observations.

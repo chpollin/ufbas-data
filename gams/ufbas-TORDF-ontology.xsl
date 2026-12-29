@@ -569,7 +569,7 @@
             <xsl:with-param name="pages" select="$pages" tunnel="yes"/>
             <xsl:with-param name="page-iris" select="$page-iris" tunnel="yes"/>
         </xsl:apply-templates>
-        <xsl:apply-templates select=".//t:note[tokenize(@ana, '\s+') = '#uf_Eingangsnotiz'][d:entry(.) is $entry]" mode="marginal-note"/>
+        <xsl:apply-templates select=".//t:note[d:is-fee-note(.)][d:entry(.) is $entry]" mode="marginal-note"/>
         <xsl:apply-templates select=".//t:measure[@type = 'currency'][d:entry(.) is $entry]" mode="amount"/>
         <xsl:apply-templates select=".//t:date[@dur][not(@ana)][d:entry(.) is $entry]" mode="duration"/>
     </xsl:template>
@@ -803,7 +803,8 @@
 
     <!-- One claim per annotated element in the note, with the first num after it and before
          the next one. A note without such an element is one claim. The element names the
-         guard, as a person, or the tower, as a place. Names stay as written. -->
+         guard, as a person, or the tower, as a place. Names stay as written. A note of
+         the margin without id of its own is evidenced by the element that names the guard. -->
     <xsl:template match="t:note" mode="marginal-note">
         <xsl:variable name="note" select="."/>
         <xsl:variable name="starts" select=".//*[@ana][@xml:id]"/>
@@ -833,7 +834,7 @@
                         <xsl:value-of select="normalize-space($num)"/>
                     </ufbas-ont:releasedCount>
                 </xsl:if>
-                <ufbas-ont:derivedFrom rdf:resource="{d:iri('', $note)}"/>
+                <ufbas-ont:derivedFrom rdf:resource="{d:iri('', ($note[@xml:id], .)[1])}"/>
             </rdf:Description>
             <rdf:Description rdf:about="{$data}{d:entry($note)/@xml:id}">
                 <ufbas-ont:hasMarginalNote rdf:resource="{$claim}"/>
@@ -971,6 +972,14 @@
         <xsl:param name="e" as="element()"/>
         <xsl:sequence select="d:is-span($e) and (exists($e/self::t:persName) or exists(d:cats($e)[starts-with(., 'Person')])
             or (d:cats($e) = $guards and exists($e/ancestor::t:note[tokenize(@ana, '\s+') = '#uf_Eingangsnotiz'])))"/>
+    </xsl:function>
+
+    <!-- The notes on the tower fee are coded as Eingangsnotiz, but for some that only name
+         the guard (knowledge/data.md). -->
+    <xsl:function name="d:is-fee-note" as="xs:boolean">
+        <xsl:param name="note" as="element()"/>
+        <xsl:sequence select="tokenize($note/@ana, '\s+') = '#uf_Eingangsnotiz'
+            or (not($note/@resp = '#editor') and exists($note//*[@xml:id][d:cats(.) = $guards]))"/>
     </xsl:function>
 
     <xsl:function name="d:entry" as="element()?">
