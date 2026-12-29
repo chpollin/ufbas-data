@@ -183,8 +183,25 @@ for (const name of pages) {
       // a scrolling strip inside the page does not widen the document, so each element is checked too;
       // tables and the navigation of a phone scroll sideways by design
       strips: [...document.querySelectorAll('body *')].filter((e) => e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX) && !e.closest('.table-scroll, .nav-list')).slice(0, 3).map((e) => e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : '')),
-      wide: [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1 && !e.closest('.table-scroll, .nav-list, .visually-hidden, .skip-link')).slice(0, 3).map((e) => e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : ''))
+      wide: [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1 && !e.closest('.table-scroll, .nav-list, .visually-hidden, .skip-link')).slice(0, 3).map((e) => e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : '')),
+      // a heading breaks between words or at a hyphen, never inside a word
+      broken: [...document.querySelectorAll('h1, h2')].filter((h) => h.offsetParent).flatMap((h) => {
+        const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), found = [];
+        while (walker.nextNode()) {
+          for (const m of walker.currentNode.data.matchAll(/[^\\s\u00ad-]+/g)) {
+            const range = document.createRange();
+            // from the second character, since the hyphen of a break before the word counts to its first
+            range.setStart(walker.currentNode, m.index + 1); range.setEnd(walker.currentNode, m.index + m[0].length);
+            if (new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top))).size > 1) { found.push(m[0]); }
+          }
+        }
+        return found;
+      }),
+      // the box widths of the ontology diagram are estimated in the stylesheet
+      labels: [...document.querySelectorAll('.onto-node')].filter((n) => n.querySelector('text').getComputedTextLength() > n.querySelector('rect').width.baseVal.value - 12).map((n) => n.textContent.trim())
     })`);
+    if (layout.broken.length) { failures.push(`${name} @${width}: heading broken inside a word: ${layout.broken.join(', ')}`); }
+    if (layout.labels.length) { failures.push(`${name} @${width}: label wider than its box: ${[...new Set(layout.labels)].join(', ')}`); }
     if (layout.scroll > layout.view) { failures.push(`${name} @${width}: horizontal scrolling (${layout.scroll} > ${layout.view}) ${layout.wide.join(' ')}`); }
     if (layout.strips.length) { failures.push(`${name} @${width}: element scrolls sideways: ${layout.strips.join(' ')}`); }
     if (layout.root !== '16px') { failures.push(`${name} @${width}: root font size ${layout.root}`); }

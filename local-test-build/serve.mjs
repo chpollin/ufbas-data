@@ -11,7 +11,8 @@ import { queryJSON, queryXML } from './sparql.mjs';
 const port = Number(process.argv[2] || 8771);
 const types = { '.css': 'text/css', '.js': 'application/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
 
-// Rendered pages are kept until a stylesheet changes, the edition page is large.
+// Rendered pages are kept until a stylesheet changes, the edition page is large. The
+// promise is kept, so requests that arrive while a page is rendered wait for that run.
 const pageCache = new Map();
 
 async function page(stylesheet, source, params) {
@@ -19,8 +20,9 @@ async function page(stylesheet, source, params) {
   const key = JSON.stringify([stylesheet, source.pid, params]);
   const hit = pageCache.get(key);
   if (hit && hit.stamp === stamp) { return hit.html; }
-  const html = await render(stylesheet, await source.load(), params);
+  const html = source.load().then((text) => render(stylesheet, text, params));
   pageCache.set(key, { stamp, html });
+  html.catch(() => pageCache.delete(key));
   return html;
 }
 
@@ -67,6 +69,11 @@ async function route(url) {
   // deliberate shortcut of localDatastreams in gams.mjs, removed with it
   if ((m = path.match(/^\/archive\/objects\/([^/]+)\/datastreams\/([^/]+)\/content$/)) && localDatastreams[`${m[1]}/${m[2]}`]) {
     return { body: readFileSync(localDatastreams[`${m[1]}/${m[2]}`]), type: 'application/rdf+xml' };
+  }
+  // the chart of the project page, which ABOUT links in the short form of the address
+  if (path === '/context:ufbas/NUM_ENTRY') {
+    const { body, type } = await fetchCached(`${GAMS}/archive/objects/context:ufbas/datastreams/NUM_ENTRY/content`, { binary: true });
+    return { body, type };
   }
   if (path.startsWith('/assets/') || path.startsWith('/lib/') || path.startsWith('/templates/') || /^\/archive\/objects\/[^/]+\/datastreams\/[^/]+\/content$/.test(path)) {
     const { body, type } = await fetchCached(GAMS + url.pathname, { binary: true });
