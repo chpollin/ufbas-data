@@ -130,7 +130,7 @@ The shell links the shared and the page-type stylesheet (`css/template.css` with
 | `js/highlighting.js` | every page, effective on the edition | Marking switches, tips of marked annotations and editorial notes, the annotation index built on demand, table of contents following the reading position |
 | `js/edition-views.js` | edition page, after `highlighting.js` | The views "Text" and "Text und Bild" with default by width and state in the fragment, the table of contents behind a button, the page image pane following the reading line, folio labels as buttons |
 | `js/openseadragon-6.1.1/openseadragon.min.js` | `edition-views.js`, when "Text und Bild" is first chosen | Viewer of the page images, whose image services the folio labels carry |
-| `js/results.js` | result pages of search and category browse | Collapsed form on narrow screens, CSV of the hits, one year at a time on a category browse |
+| `js/results.js` | result pages of search and category browse | Collapsed form on narrow screens, CSV of the hits with the categories of the entries from `query:ufbas.exploration`, one year at a time on a category browse |
 | `js/exploration.js` | Exploration page | Reads `query:ufbas.exploration` once, keeps the selection in the fragment, draws the marks in SVG, the filter menus, the legend and the entry table, CSV of the selection |
 
 No generated page contains inline JavaScript. Script data travels as `<script type="application/json">`.
@@ -181,7 +181,7 @@ The value of `params` is `$1|…;$2|…`, tested on 2026-09-23 and 2026-09-24 ([
 
 ### Result page
 
-`ufbas-search.xsl` reads terms, mode and dates back from `$params`, and an empty value gives the advanced form. The CSV of a result list is built in the browser with the columns of the Datenkorb export (ADR-29), where offences, sanctions and keywords hold only the categories the page shows for a hit. The XLS table through `getHSSF` is gone. Full-text terms are highlighted as word beginnings. A regular expression is highlighted only when it consists of letters, digits, `.`, `-`, classes of letters and quantifiers and cannot match the empty string, because `analyze-string` aborts the page otherwise. GAMS answers an invalid query with the endpoint address as text, and the page then reports that the query could not be run.
+`ufbas-search.xsl` reads terms, mode and dates back from `$params`, and an empty value gives the advanced form. The CSV of a result list is built in the browser with the columns of the Datenkorb export (ADR-29). Gender, origin and the categories of a hit come from `query:ufbas.exploration`, asked for at the first download, because the page shows only the categories that were hit and an empty cell would read as an entry without sanction. Without the answer there is no file but a message. The XLS table through `getHSSF` is gone. Full-text terms are highlighted as word beginnings. A regular expression is highlighted only when it consists of letters, digits, `.`, `-`, classes of letters and quantifiers and cannot match the empty string, because `analyze-string` aborts the page otherwise. GAMS answers an invalid query with the endpoint address as text, and the page then reports that the query could not be run.
 
 ## Repository structure
 

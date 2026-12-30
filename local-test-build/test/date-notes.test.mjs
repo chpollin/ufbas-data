@@ -24,8 +24,8 @@ const entries = [...edition.querySelectorAll('div[ana="#uf_Eintrag"]')];
 const id = (element) => element.getAttribute('xml:id');
 const tokens = (element) => (element.getAttribute('ana') || '').split(/\s+/);
 const page = new JSDOM(built('edition')).window.document;
-const search = async (state) => {
-  const params = buildParams(state);
+const search = (state) => resultPage(buildParams(state));
+const resultPage = async (params) => {
   return new JSDOM(await render('ufbas-search', (await queryXML('query:ufbas.search', params)).xml, { params: decodeURIComponent(params), mode: '' })).window.document;
 };
 
@@ -69,7 +69,7 @@ await test('the hit list shows the remark and its CSV names the date of the text
   const hit = doc.getElementById('r-Eintrag-505');
   assert.match(hit.querySelector('.date-note').textContent, /07\.08\.1568/);
   const window = await open(doc.documentElement.outerHTML, { url: ORIGIN + '/x', scripts: ['datenkorb.js', 'results.js'] });
-  const row = window.ufbasResults.csv().split('\r\n').find((r) => r.includes('"Eintrag-505"'));
+  const row = window.ufbasResults.csv({}).split('\r\n').find((r) => r.includes('"Eintrag-505"'));
   assert.ok(row.includes('"1563-08-07";"1568-08-07"'), row.slice(0, 120));
 });
 
@@ -97,6 +97,16 @@ await test('each keyword with the remark on threats stands in a threat in most o
 await test('a search without hits names the field for a year and the categories a modern term may mean', async () => {
   const hint = async (terms) => { const d = await search({ terms }); assert.equal(d.querySelectorAll('li.result').length, 0, terms); return d.querySelector('.no-hits'); };
   assert.match((await hint('Messer Brust 1564')).textContent, /Die Jahreszahl 1564 .* „Zeitraum“/);
+  // the quick search of the navigation asks for word beginnings
+  // and is the way most readers take, so its form is sent as on the home page
+  const window = await open(built('home'), { url: ORIGIN + '/context:ufbas', scripts: ['buildquery.js'] });
+  const form = window.document.getElementById('volltextsuche');
+  form.elements.Stichwort.value = 'Messer Brust 1564';
+  form.dispatchEvent(new window.Event('submit', { cancelable: true, bubbles: true }));
+  const { params } = JSON.parse(Object.values(window.sessionStorage)[0]);
+  assert.match(decodeURIComponent(params), /1564\*/);
+  const navigation = await resultPage(params);
+  assert.match(navigation.querySelector('.no-hits').textContent, /Die Jahreszahl 1564 wurde .* „Zeitraum“/);
   const links = async (terms) => [...(await hint(terms)).querySelectorAll('a[href*="query:ufbas.kategorien"]')].map((a) => a.textContent.trim());
   assert.deepEqual(await links('Selbstmord'), ['Selbstmordversuch']);
   assert.deepEqual(await links('Wiedertäufer'), ['Wiedertäuferei']);

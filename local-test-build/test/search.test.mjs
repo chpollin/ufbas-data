@@ -3,7 +3,9 @@
 // year links and the example searches of the form.
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { HITS, ORIGIN, built as html, open, runner } from './lib.mjs';
+import { explorationData } from '../make-exploration-data.mjs';
+import { queryJSON } from '../sparql.mjs';
+import { HITS, ORIGIN, answering, built as html, fragmentHosts, open, runner } from './lib.mjs';
 
 const searchUrl = ORIGIN + '/archive/objects/query:ufbas.search/methods/sdef:Query/get?params=';
 const doc = (name) => new JSDOM(html(name)).window.document;
@@ -182,35 +184,64 @@ await test('on narrow screens the form of a result page waits behind "Suche änd
   assert.equal(norm(dates.document.querySelector('.search-toggle').textContent), 'Suche ändern 1565 bis 1565');
 });
 
-await test('the CSV of the hits has the columns of the Datenkorb export, filled from the page', async () => {
+await test('the CSV of the hits has the columns of the Datenkorb export and every category of an entry', async () => {
   const head = '\ufeff"url";"eintrag";"datum";"datum im text";"täter";"geschlecht";"herkunft";"tatbestände";"strafen";"verfahren";"schlagworte";"inhalt"';
   const parse = (text) => text.slice(0, -2).split('\r\n').map((line) => line.slice(line.startsWith('\ufeff') ? 2 : 1, -1).split('";"'));
-  // a search: the categories of the chips in the column of their group
-  let window = await withScripts('search-wyn');
-  assert.equal(window.document.querySelector('.result-csv').parentNode.hidden, false, 'the script shows the CSV button');
-  let text = window.ufbasResults.csv();
+  const answer = JSON.stringify(await queryJSON('query:ufbas.exploration'));
+  // a click on the button, with what the file holds and what the reader is told
+  const download = async (name, fetch) => {
+    let blob = null;
+    const window = await open(html(name), { url: searchUrl + 'x', scripts: ['datenkorb.js', 'results.js'], before: (w) => { w.fetch = fetch; } });
+    window.URL.createObjectURL = (b) => { blob = b; return 'blob:csv'; };
+    window.URL.revokeObjectURL = () => {};
+    window.HTMLAnchorElement.prototype.click = () => {};
+    const button = window.document.querySelector('.result-csv');
+    assert.equal(button.parentNode.hidden, false, 'the script shows the CSV button');
+    button.click();
+    for (let i = 0; i < 100 && !blob && !window.document.querySelector('.basket-status'); i += 1) { await new Promise((r) => setTimeout(r, 20)); }
+    const text = blob && await new Promise((r) => { const reader = new window.FileReader(); reader.onload = () => r('\ufeff' + reader.result.replace(/^\ufeff/, '')); reader.readAsText(blob); });
+    return { window, button, text, status: window.document.querySelector('.basket-status')?.textContent };
+  };
+  const requests = [];
+  const { window, text } = await download('search-wyn', answering(answer, requests));
+  assert.deepEqual(requests, ['/archive/objects/query:ufbas.exploration/methods/sdef:Query/getJSON']);
   assert.ok(text.startsWith(head + '\r\n'), text.slice(0, 120));
   let rows = parse(text);
   const items = [...window.document.querySelectorAll('li.result')];
   assert.equal(rows.length - 1, items.length);
+  // the reference from the TEI, without the RDF and the query
+  const reference = JSON.parse(await explorationData({ generated: 'test' }));
+  const taxonomy = JSON.parse(window.document.getElementById('result-data').textContent).categories;
+  const terms = (id, facet) => [...new Set(reference.entries.find((e) => e.id === id).annotations
+    .map((a) => taxonomy.find((c) => c.id === a.category && c.facet === facet)).filter(Boolean).map((c) => c.term))].sort();
   rows.slice(1).forEach((row, i) => {
     const item = items[i];
     assert.equal(row.length, 12);
     assert.equal(row[0], 'https://gams.uni-graz.at/o:ufbas.1563#' + item.getAttribute('data-uri'));
     assert.deepEqual([row[1], row[2], row[3], row[4]], [item.getAttribute('data-uri'), item.getAttribute('data-datum'), item.getAttribute('data-datum-text') || '', item.getAttribute('data-taeter').split('; ').join(' | ')]);
-    assert.deepEqual([row[5], row[6], row[9]], ['', '', ''], 'gender, origin and procedure are not on the page');
-    const chips = (group) => [...new Set([...item.querySelectorAll(`.chip[data-group="${group}"] .chip-term`)].map((t) => t.textContent))].join(' | ');
-    assert.deepEqual([row[7], row[8], row[10]], [chips('Tat'), chips('Strafe'), chips('Schlagwort')]);
+    const cell = (n) => row[n].split(' | ').filter(Boolean).sort();
+    if (reference.entries.some((e) => e.id === row[1])) {
+      [[7, 'tat'], [8, 'strafe'], [9, 'verfahren'], [10, 'schlagwort']].forEach(([n, facet]) => assert.deepEqual(cell(n), terms(row[1], facet), `${row[1]} ${facet}`));
+    }
     const whole = item.querySelector('.result-text');
     assert.equal(row[11], whole ? whole.textContent.replace(/\s+/g, ' ').trim().replace(/"/g, '""') : '', 'the text where the hit shows it whole');
   });
   assert.ok(rows.some((row) => row[11] !== ''), 'no hit with its whole text');
-  assert.ok(rows.some((row) => row[7] !== ''), 'no offence taken from the chips');
-  // a category browse: the browsed category in its column on every row
-  window = await withScripts('category-browse');
-  rows = parse(window.ufbasResults.csv());
+  assert.ok(rows.slice(1).filter((row) => row[5]).length > rows.length / 2, 'the gender is missing');
+  // Eintrag-505, whose sanction the hit does not show
+  const all = await window.ufbasDatenkorb.fetchCategories({ query: '/q', categories: taxonomy });
+  assert.deepEqual([...window.ufbasDatenkorb.categoryCells(all['Eintrag-505'])].slice(0, 4), ['Männer', 'Arisdorf', 'Inzest', 'Ermahnung | Geldstrafe']);
+  // an entry that continues another one has the categories of both, as in the Exploration view
+  for (const [id, host] of fragmentHosts()) { assert.ok(all[host] && all[id] === all[host], `${id} without the categories of ${host}`); }
+  // a category browse: the browsed category among the offences of every hit
+  rows = parse((await download('category-browse', answering(answer))).text);
   assert.equal(rows.length - 1, HITS['category-browse']);
-  assert.ok(rows.slice(1).every((row) => row[7] === 'Diebstahl' && row[8] === '' && row[10] === ''));
+  assert.ok(rows.slice(1).every((row) => row[7].split(' | ').includes('Diebstahl')));
+  assert.ok(rows.slice(1).filter((row) => row[8]).length > rows.length / 2, 'the sanctions are missing');
+  // without the answer no file with empty columns
+  const failed = await download('search-wyn', () => Promise.reject(new Error('offline')));
+  assert.equal(failed.text, null);
+  assert.match(failed.status, /nicht abrufbar/);
 });
 
 await test('a category browse shows one year at a time, the Datenkorb still takes every hit', async () => {

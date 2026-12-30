@@ -52,7 +52,7 @@ Each file of `local-test-build/test/` states in its header comment what it check
 | `edition.test.mjs` | Labels, heading hierarchy, folio labels at cited folios and leaf 32a, annotation markup with one span per group and at most three underline slots, marginal notes, view switch template and table of contents of the edition page match the TEI. |
 | `context.test.mjs` | The pages of `context:ufbas` skip no heading level, the home quote stands verbatim in `ABOUT`, the project page renders `ABOUT` completely and in order, the imprint renders the sections of `IMPRINT` without naming the Zentrum für Informationsmodellierung, and the footer credit of the revision stands on home and project and not on the imprint (ADR-20). |
 | `categories.test.mjs` | The list `withoutEntries` in `ufbas-static.xsl` equals the categories no edition element names, and the page shows every category once in the group order with the right links. |
-| `search.test.mjs` | Result pages show excerpts that are passages of the text with a hit, chips with their group, the query read back, year links and example buttons. |
+| `search.test.mjs` | Result pages show excerpts that are passages of the text with a hit, chips with their group, the query read back, year links and example buttons, and the CSV of the hits gives every category of an entry as the TEI has it. |
 | `search-params.test.mjs` | `js/buildquery.js` builds the documented `params` without `|` or backslash sequences and reports invalid input at the form, among it curly brackets and a period that ends before it begins ([architecture.md](architecture.md#parameter-channel)). |
 | `search-queries.test.mjs` | The search query texts read only the ontology, GAMS ontology, SKOS and full-text search, and on the refactored RDF find the hits of the production answers of 2026-09-23 apart from listed differences with a cause in the data. A category with a German and an English label gives each span once. A new or vanished difference fails. `sparql.mjs` emulates `bds:search` for Oxigraph. |
 | `marking-views.test.mjs`, `datenkorb.test.mjs` | The real scripts work on the built pages, marking switches, tips, annotation index, views and page image with a stubbed viewer, the Lesesaal fallback, and the Datenkorb with takeover of the 2017 key, persistence, CSV, removal and the message when the browser stores nothing. |
@@ -143,6 +143,7 @@ The agents named obstacles, of which these are removed:
 - A contradictory date was shown without a remark, a year in the search field gave no hits without a reason, and the reason for the gap of 1566/67 appeared only on hover and called three originals of November 1566 later copies.
 - Counts did not say that the book records releases and no executions, that a keyword such as Schwert mostly names a threat, how many entries a year has in all, or that two chosen values must both hold.
 - A modern term without hits did not lead to its category.
+- The CSV of a hit list held only the categories that were hit, so an entry looked like one without sanction (found at the recheck).
 
 Left open are a search for a sequence of words, the exclusion of a category, spelling variants of names in the search, the assignment of a sanction to one of several persons, which the data do not give, links between the entries of a couple and explanations of "leystung" and "crützstein".
 
