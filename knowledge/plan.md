@@ -12,7 +12,7 @@ template:
   url: https://dhcraft.org/Promptotyping/promptotyping-document/plan
 status: active
 created: 2026-09-23
-updated: 2026-11-10
+updated: 2026-12-30
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [specification.md, domain.md, architecture.md, testing.md]
@@ -44,7 +44,7 @@ The view reads the refactored RDF since 2026-10-21 (ADR-21, [testing.md](testing
 
 ## Evaluation and workflow
 
-1. Evaluation with research questions. Readers without prior knowledge answer ten questions at the interface only, and the answers are compared with solutions computed from the TEI. The questions lie outside the repository under `Documents/PROJECTS/gams-evaluation/`, and whoever builds the interface does not open that folder before the evaluation. The result goes into [testing.md](testing.md) as a check by agents, which replaces neither the user test nor the judgement of the editors.
+1. What the evaluation by agents of 2026-12-30 left open is listed in [testing.md](testing.md#evaluation-with-research-questions). A second round needs new questions.
 2. A guide to the path from the TEI over RDF, SHACL check and queries to the page for a reader without prior knowledge. `npm test` runs that path in one command and stops at the failing stage, but [testing.md](testing.md#how-to-run) assumes a reader who knows the harness.
 
 ## Edition page

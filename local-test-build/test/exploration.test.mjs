@@ -214,7 +214,10 @@ await test('story reading behind a pattern: every row and the open entry link to
 await test('story gaps in transmission: the cut-out pages are hatched with their reason, and they lie where the TEI puts them', async () => {
   const w = await open();
   const gap = doc(w).querySelector('.explore-gap');
-  assert.match(gap.getAttribute('data-tip-svg'), /nach fol\. 69r herausgeschnitten/);
+  assert.match(gap.getAttribute('data-tip-svg'), /[Nn]ach fol\. 69r fehlen fünf Seiten/);
+  // the reason stands on the page, not only in the tooltip
+  assert.match(doc(w).querySelector('.explore-note').textContent, /fünf Seiten herausgeschnitten.*drei Einträge vom November 1566 stehen im Buch noch vor der Lücke/s);
+  assert.equal(tei.entries.filter((e) => (e.date || '').startsWith('1566-11')).length, 3);
   const data = JSON.parse(doc(w).getElementById('explore-data').textContent);
   assert.deepEqual(data.gap, { from: '1566-11', to: '1567-06' });
   // the last dated entry before fol. 70r and the first on it bound the gap
@@ -266,7 +269,7 @@ await test('story taking the selection along: all selected entries go into the D
   assert.ok([...doc(w).querySelectorAll('#explore-list .basket-check')].every((b) => b.checked), 'switches show the state');
   const csv = w.ufbasExploration.csv().replace(/^﻿/, '').trim().split('\r\n');
   assert.equal(csv.length, ids.length + 1);
-  assert.equal(csv[0], '"url";"eintrag";"datum";"täter";"geschlecht";"herkunft";"tatbestände";"strafen";"verfahren";"schlagworte";"inhalt"');
+  assert.equal(csv[0], '"url";"eintrag";"datum";"datum im text";"täter";"geschlecht";"herkunft";"tatbestände";"strafen";"verfahren";"schlagworte";"inhalt"');
   assert.ok(csv.slice(1).every((row) => row.includes('Betteln')), 'every row names the offence');
 });
 

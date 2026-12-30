@@ -100,7 +100,7 @@ await test('year links count the hits of their year and undated entries come las
   for (const page of ['search-regex-or', 'search-wyn', 'category-browse']) {
     const d = doc(page);
     const links = [...d.querySelectorAll('aside.tools .year-jump a')];
-    const total = links.reduce((sum, a) => sum + Number(a.textContent.match(/\((\d+)\)$/)[1]), 0);
+    const total = links.reduce((sum, a) => sum + Number(a.textContent.match(/ (\d+) von \d+\s*$/)[1]), 0);
     assert.equal(total, d.querySelectorAll('li.entry-item').length, `${page}: year counts`);
     for (const a of links) {
       const target = d.getElementById(a.getAttribute('href').slice(1));
@@ -183,7 +183,7 @@ await test('on narrow screens the form of a result page waits behind "Suche änd
 });
 
 await test('the CSV of the hits has the columns of the Datenkorb export, filled from the page', async () => {
-  const head = '\ufeff"url";"eintrag";"datum";"täter";"geschlecht";"herkunft";"tatbestände";"strafen";"verfahren";"schlagworte";"inhalt"';
+  const head = '\ufeff"url";"eintrag";"datum";"datum im text";"täter";"geschlecht";"herkunft";"tatbestände";"strafen";"verfahren";"schlagworte";"inhalt"';
   const parse = (text) => text.slice(0, -2).split('\r\n').map((line) => line.slice(line.startsWith('\ufeff') ? 2 : 1, -1).split('";"'));
   // a search: the categories of the chips in the column of their group
   let window = await withScripts('search-wyn');
@@ -195,22 +195,22 @@ await test('the CSV of the hits has the columns of the Datenkorb export, filled 
   assert.equal(rows.length - 1, items.length);
   rows.slice(1).forEach((row, i) => {
     const item = items[i];
-    assert.equal(row.length, 11);
+    assert.equal(row.length, 12);
     assert.equal(row[0], 'https://gams.uni-graz.at/o:ufbas.1563#' + item.getAttribute('data-uri'));
-    assert.deepEqual([row[1], row[2], row[3]], [item.getAttribute('data-uri'), item.getAttribute('data-datum'), item.getAttribute('data-taeter').split('; ').join(' | ')]);
-    assert.deepEqual([row[4], row[5], row[8]], ['', '', ''], 'gender, origin and procedure are not on the page');
+    assert.deepEqual([row[1], row[2], row[3], row[4]], [item.getAttribute('data-uri'), item.getAttribute('data-datum'), item.getAttribute('data-datum-text') || '', item.getAttribute('data-taeter').split('; ').join(' | ')]);
+    assert.deepEqual([row[5], row[6], row[9]], ['', '', ''], 'gender, origin and procedure are not on the page');
     const chips = (group) => [...new Set([...item.querySelectorAll(`.chip[data-group="${group}"] .chip-term`)].map((t) => t.textContent))].join(' | ');
-    assert.deepEqual([row[6], row[7], row[9]], [chips('Tat'), chips('Strafe'), chips('Schlagwort')]);
+    assert.deepEqual([row[7], row[8], row[10]], [chips('Tat'), chips('Strafe'), chips('Schlagwort')]);
     const whole = item.querySelector('.result-text');
-    assert.equal(row[10], whole ? whole.textContent.replace(/\s+/g, ' ').trim().replace(/"/g, '""') : '', 'the text where the hit shows it whole');
+    assert.equal(row[11], whole ? whole.textContent.replace(/\s+/g, ' ').trim().replace(/"/g, '""') : '', 'the text where the hit shows it whole');
   });
-  assert.ok(rows.some((row) => row[10] !== ''), 'no hit with its whole text');
-  assert.ok(rows.some((row) => row[6] !== ''), 'no offence taken from the chips');
+  assert.ok(rows.some((row) => row[11] !== ''), 'no hit with its whole text');
+  assert.ok(rows.some((row) => row[7] !== ''), 'no offence taken from the chips');
   // a category browse: the browsed category in its column on every row
   window = await withScripts('category-browse');
   rows = parse(window.ufbasResults.csv());
   assert.equal(rows.length - 1, HITS['category-browse']);
-  assert.ok(rows.slice(1).every((row) => row[6] === 'Diebstahl' && row[7] === '' && row[9] === ''));
+  assert.ok(rows.slice(1).every((row) => row[7] === 'Diebstahl' && row[8] === '' && row[10] === ''));
 });
 
 await test('a category browse shows one year at a time, the Datenkorb still takes every hit', async () => {

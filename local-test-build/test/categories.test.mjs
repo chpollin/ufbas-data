@@ -31,15 +31,15 @@ const loose = topLevel.filter((c) => !named(c).length);
 const linkable = [...groups.flatMap(named), ...loose];
 const expectedWithout = linkable.filter((c) => !used.has(`#${id(c)}`)).map(id).sort();
 
-const stylesheet = readFileSync(resolve(root, 'ufbas-category.xsl'), 'utf8');
+const stylesheet = readFileSync(resolve(root, 'ufbas-static.xsl'), 'utf8');
 const listOf = (name) => {
   const select = stylesheet.match(new RegExp(`<xsl:variable name="${name}" select="\\(([^)]*)\\)"`));
   return select ? [...select[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : null;
 };
 const withoutEntries = listOf('withoutEntries');
-check(withoutEntries, 'list withoutEntries not found in ufbas-category.xsl');
+check(withoutEntries, 'list withoutEntries not found in ufbas-static.xsl');
 check(JSON.stringify([...(withoutEntries || [])].sort()) === JSON.stringify(expectedWithout),
-  `withoutEntries in ufbas-category.xsl is ${withoutEntries?.join(', ')}, the edition gives ${expectedWithout.join(', ')}`);
+  `withoutEntries in ufbas-static.xsl is ${withoutEntries?.join(', ')}, the edition gives ${expectedWithout.join(', ')}`);
 
 // the page
 const doc = new JSDOM(readFileSync(resolve(here, 'build', 'kategorien.html'), 'utf8')).window.document;

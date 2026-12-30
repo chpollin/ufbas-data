@@ -227,6 +227,35 @@ for (const name of pages) {
   }
 }
 
+// Changing the view keeps the reader at the entry: from tablets on the switch is in reach at
+// the entry and the entry stays in view, on phones, where the switch stands above the text,
+// the change leads back to the entry of the address.
+if (pages.includes('edition')) {
+  for (const width of [390, 800, 1024, 1280, 1440]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: width < 768 });
+    const loaded = once('Page.loadEventFired');
+    await send('Page.navigate', { url: `${base}/page/edition?umschalten=${width}#Eintrag-300&ansicht=text` });
+    await loaded;
+    await sleep(600);
+    if (width < 768) { await evaluate('window.scrollTo(0, 0); 0'); await sleep(200); }
+    const at = await evaluate(`(() => { const r = document.querySelector('input[name="ansicht"][value="bild"]').getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      return { x, y, hit: document.elementFromPoint(x, y)?.value === 'bild' }; })()`);
+    if (!at.hit && width >= 768) { failures.push(`edition @${width}: the view switch is out of reach at Eintrag-300`); continue; }
+    if (at.hit) {
+      for (const type of ['mousePressed', 'mouseReleased']) { await send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 }); }
+    } else {
+      await evaluate(`document.querySelector('input[name="ansicht"][value="bild"]').click(); 0`);
+    }
+    await sleep(600);
+    const after = await evaluate(`({ view: document.querySelector('.edition-layout').getAttribute('data-ansicht'), hash: location.hash, height: innerHeight,
+      top: document.getElementById('Eintrag-300').getBoundingClientRect().top })`);
+    if (after.view !== 'bild' || !after.hash.startsWith('#Eintrag-300') || after.top < 0 || after.top > after.height - 100) {
+      failures.push(`edition @${width}: after the change to "Text und Bild" Eintrag-300 stands at ${Math.round(after.top)}px, view ${after.view}, ${after.hash}`);
+    }
+  }
+}
+
 // print: a category browse prints every year, and the tables keep their column heads and
 // the dates of their rows, which are buttons on screen
 const printChecks = {

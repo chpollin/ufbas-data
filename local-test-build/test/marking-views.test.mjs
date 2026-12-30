@@ -200,6 +200,24 @@ await test('the view switch shows, starts with the text and keeps view and marki
   assert.equal(window.location.search, '', 'no query parameter, GAMS answers the edition URL with one by 404');
 });
 
+await test('changing the view above the first entry leads to the entry of the address, without one it stays', async () => {
+  const calls = stubs();
+  // jsdom lays nothing out, so every part reports the top 0; a page at its head has them below
+  const before = (window) => { calls.before(window); window.scrollBy = () => {}; };
+  const window = await open(built('edition'), { url: ORIGIN + '/o:ufbas.1563#Eintrag-300', scripts: ['highlighting.js', 'edition-views.js'], before });
+  const { doc, view } = views(window);
+  [...doc.querySelector('.edition-body').children].forEach((part) => { part.getBoundingClientRect = () => ({ top: 900, bottom: 950, left: 0, right: 600, width: 600, height: 50 }); });
+  calls.scrolled.length = 0;
+  view('bild');
+  assert.deepEqual(calls.scrolled, ['Eintrag-300']);
+  assert.equal(window.location.hash, '#Eintrag-300&ansicht=bild');
+  window.location.hash = '#ansicht=bild';
+  await settle();
+  calls.scrolled.length = 0;
+  view('text');
+  assert.deepEqual(calls.scrolled, []);
+});
+
 await test('a linked view is read from the fragment, with the entry scrolled to', async () => {
   const calls = stubs();
   const window = await open(built('edition'), { url: ORIGIN + '/o:ufbas.1563#Eintrag-146&ansicht=bild&markierung=Ort,Tat,Unbekannt', scripts: ['highlighting.js', 'edition-views.js'], before: calls.before });

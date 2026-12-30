@@ -106,8 +106,8 @@ await test('basket page lists, sorts, exports, removes and clears', async () => 
   assert.equal(doc.getElementById('basket-tools').hidden, false);
   assert.ok(!doc.querySelector('#datenkorbInhalt select, #basket-sort'), 'sorting by the column heads');
   const csv = window.ufbasDatenkorb.csv(JSON.parse(basket));
-  assert.ok(csv.startsWith('﻿"url";"eintrag";"datum";"täter";"geschlecht";"herkunft";"tatbestände";"strafen";"verfahren";"schlagworte";"inhalt"\r\n'));
-  assert.ok(csv.includes('"https://gams.uni-graz.at/o:ufbas.1563#Eintrag-12";"Eintrag-12";"1563-05-01";"B; ""Beta""";"";"";"";"";"";"";"Text mit ; und ""Anführung"""\r\n'), 'without the query answer the categories stay empty');
+  assert.ok(csv.startsWith('﻿"url";"eintrag";"datum";"datum im text";"täter";"geschlecht";"herkunft";"tatbestände";"strafen";"verfahren";"schlagworte";"inhalt"\r\n'));
+  assert.ok(csv.includes('"https://gams.uni-graz.at/o:ufbas.1563#Eintrag-12";"Eintrag-12";"1563-05-01";"";"B; ""Beta""";"";"";"";"";"";"";"Text mit ; und ""Anführung"""\r\n'), 'without the query answer the categories stay empty');
   assert.equal(head('datum').parentElement.getAttribute('aria-sort'), 'ascending');
   head('datum').click();
   assert.deepEqual(shown(), ['Eintrag-3', 'Eintrag-12'], 'a second click reverses');
@@ -163,9 +163,9 @@ await test('basket entries show their categories from the query and export them 
   assert.deepEqual(shown('Strafe').sort(), terms('strafe').sort(), 'sanctions of the TEI');
   assert.ok(!doc.getElementById('datenkorbInhalt').textContent.includes('Demnach er und Hanns'), 'no text in the table');
   const row = window.ufbasDatenkorb.csv(JSON.parse(items)).split('\r\n')[1].split(';');
-  assert.deepEqual(row[6].slice(1, -1).split(' | ').sort(), terms('tat').sort(), 'offences in their column, joined by a bar');
-  assert.equal(row[4], '"Männer"', 'gender composition exported');
-  assert.equal(row[10], '"Demnach er und Hanns"', 'the text stays in the export');
+  assert.deepEqual(row[7].slice(1, -1).split(' | ').sort(), terms('tat').sort(), 'offences in their column, joined by a bar');
+  assert.equal(row[5], '"Männer"', 'gender composition exported');
+  assert.equal(row[11], '"Demnach er und Hanns"', 'the text stays in the export');
 });
 
 done();

@@ -85,7 +85,9 @@ await test('page head in the shared form with the source links as icons', () => 
   assert.equal(cite.querySelector('a').getAttribute('href'), 'https://hdl.handle.net/11471/1010.2.1');
   // the handle stands in the stylesheet, not in RELS-EXT, which staging objects lack
   assert.equal(cite.querySelector('a').textContent, 'hdl:11471/1010.2.1');
-  assert.ok(head.querySelector('.head-side .head-tools fieldset.view-switch + ul.page-actions'), 'view switch and source icons side by side');
+  assert.ok(head.querySelector('.head-side .head-tools > ul.page-actions'));
+  // in the tools, which stay in view, so that the view changes at the entry being read
+  assert.ok(doc.querySelector('aside.edition-side > fieldset.view-switch:first-child'), 'view switch at the head of the tools');
 });
 
 await test('tools column and entries in the shared layout, text on white surfaces only', () => {
