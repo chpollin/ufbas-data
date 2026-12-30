@@ -42,7 +42,7 @@ WHERE {
       ufbas-ont:category ?kategorie ;
       gams:textualContent ?text .
     FILTER(CONTAINS(?text, '$1'))
-    OPTIONAL { ?kategorie skos:prefLabel ?label . }
+    OPTIONAL { ?kategorie skos:prefLabel ?label . FILTER(LANG(?label) = "de") }
   }
 }
 # entries of one date and the offenders of one entry in the order of the book, which the

@@ -310,4 +310,11 @@ await test('without IntersectionObserver the table of contents stays as rendered
   assert.equal(window.document.querySelector('.mark-switches').hidden, false, 'the rest of the script still runs');
 });
 
+await test('the contents by date list the days of a month in their order', () => {
+  const lists = [...new JSDOM(built('edition')).window.document.querySelectorAll('.toc-month + ul')];
+  assert.ok(lists.length > 50);
+  const days = lists.map((ul) => [...ul.querySelectorAll('a')].map((a) => (/\d+/.exec(a.textContent) || ['0'])[0].padStart(2, '0')));
+  assert.deepEqual(days.filter((d) => d.join() !== [...d].sort().join()), []);
+});
+
 done();

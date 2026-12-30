@@ -66,9 +66,6 @@ const teiClasses = (entry) => {
   const found = Object.keys(CLASSES).filter((k) => CLASSES[k].some((c) => teiHas(entry, c)));
   return found.length ? found : ['ohne'];
 };
-// the losses of the published RDF that test/exploration-rdf.test.mjs lists; a scenario
-// on a value they touch leaves those entries out of the comparison
-const RDF_LOSSES = new Set(['Eintrag-124', 'Eintrag-176', 'Eintrag-376']);
 
 const { test, done } = runner('exploration', 'checks');
 
@@ -156,7 +153,7 @@ await test('story sanctions and modalities: the colour carries the sanctions, en
   assert.equal(doc(w).querySelectorAll('.explore-mark[data-klasse="ohne"]').length, hollow);
   const onlyAdmonished = tei.entries.find((e) => teiHas(e, 'StrafeErmahnung') && teiClasses(e)[0] === 'ohne');
   assert.equal(doc(w).querySelector(`.explore-mark[data-id="${onlyAdmonished.id}"]`).getAttribute('data-klasse'), 'ohne');
-  const two = tei.entries.find((e) => teiClasses(e).length > 1 && !RDF_LOSSES.has(e.id));
+  const two = tei.entries.find((e) => teiClasses(e).length > 1);
   const mark = doc(w).querySelector(`.explore-mark[data-id="${two.id}"]`);
   assert.deepEqual([mark.getAttribute('data-klasse'), mark.getAttribute('data-ring')], teiClasses(two).slice(0, 2), 'fill and ring');
 });
@@ -170,7 +167,7 @@ await test('story gender: the women of the TEI, their offences, and their marks 
   const marks = [...doc(w).querySelectorAll('.explore-mark')];
   const ys = (g) => marks.filter((m) => {
     const e = tei.entries.find((x) => x.id === m.getAttribute('data-id'));
-    return e && e.date && !RDF_LOSSES.has(e.id) && teiGender(e) === g;
+    return e && e.date && teiGender(e) === g;
   }).map(markY);
   assert.ok(Math.min(...ys('f')) > Math.max(...ys('m')), 'women below the men');
 });
@@ -309,6 +306,43 @@ await test('the table sorts by a column and back', async () => {
   assert.equal(doc(w).querySelector('th[aria-sort]').getAttribute('aria-sort'), 'ascending');
   doc(w).querySelector('[data-key="tsort:taeter"]').click();
   assert.equal(doc(w).querySelector('th[aria-sort]').getAttribute('aria-sort'), 'descending');
+});
+
+await test('an address with unknown or repeated values keeps the known ones', async () => {
+  const w = await open('#geschlecht=xx,f,f&klasse=ausweisung.&zeit=1565-13&tat=StrafeAusweisung');
+  assert.equal(doc(w).querySelectorAll('#explore-chips .explore-chip').length, 1);
+  assert.deepEqual([...listIds(w)].sort(), tei.entries.filter((e) => teiGender(e) === 'f').map((e) => e.id).sort());
+});
+
+await test('closing an entry returns the focus to the mark or the table row that opened it', async () => {
+  const w = await open();
+  const active = () => doc(w).activeElement;
+  const mark = doc(w).querySelector('.explore-mark[tabindex="0"]');
+  mark.focus();
+  mark.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  assert.equal(active().id, 'explore-detail');
+  doc(w).dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(active(), mark, 'Escape');
+  const open3 = doc(w).querySelectorAll('#explore-list .explore-open')[3];
+  const key = open3.getAttribute('data-key');
+  open3.focus();
+  open3.click();
+  doc(w).querySelector('#explore-detail [data-key="close"]').focus();
+  active().click();
+  assert.equal(active().getAttribute('data-key'), key, 'close button');
+});
+
+await test('a cancelled touch over the time axis leaves no selection and no brush', async () => {
+  const w = await open();
+  const svg = doc(w).querySelector('.explore-svg');
+  svg.setPointerCapture = () => {};
+  const fire = (type, x) => { const e = new w.MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: 5 }); svg.dispatchEvent(e); };
+  fire('pointerdown', 200);
+  assert.notEqual(doc(w).querySelector('.explore-brush').getAttribute('width'), '0', 'the drag has begun');
+  fire('pointercancel', 200);
+  assert.equal(doc(w).querySelector('.explore-brush').getAttribute('width'), '0');
+  fire('pointerup', 260);
+  assert.equal(w.location.hash, '');
 });
 
 await test('keyboard: the marks are one tab stop, arrow keys move between them, Enter opens the entry', async () => {

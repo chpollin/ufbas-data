@@ -22,7 +22,7 @@ WHERE {
     gams:textualContent ?text .
   ?url a ufbas-ont:Entry ;
     gams:textualContent ?inhalt .
-  OPTIONAL { $1 skos:prefLabel ?label . }
+  OPTIONAL { $1 skos:prefLabel ?label . FILTER(LANG(?label) = "de") }
   OPTIONAL {
     ?d gams:isPartOf ?url .
     ?t ufbas-ont:derivedFrom ?d ;

@@ -44,9 +44,10 @@ await test('RDF and TEI agree on every category, date, gender and offender the v
     const g2 = genderClass((row.taeter || '').split('|').map((t) => ({ male: 'm', female: 'f' })[t.split('~')[0]] || ''));
     if (g1 !== g2) { found.push(`${entry.id} geschlecht ${g1}/${g2}`); }
     // the query joins equal names, Eintrag-616 names its two offenders twice
-    const names = new Set(entry.offenders.map((o) => o.label)).size;
-    const answered = new Set((row.taeter || '').split('|').filter(Boolean).map((t) => t.slice(t.indexOf('~') + 1))).size;
-    if (names !== answered) { found.push(`${entry.id} täter ${names}/${answered}`); }
+    const plain = (list) => [...new Set(list.map((name) => name.replace(/[\s°]+/g, ' ').trim()))].sort();
+    const names = plain(entry.offenders.map((o) => o.label));
+    const answered = plain((row.taeter || '').split('|').filter(Boolean).map((t) => t.slice(t.indexOf('~') + 1)));
+    if (names.join('|') !== answered.join('|')) { found.push(`${entry.id} täter ${names.join('|')} / ${answered.join('|')}`); }
   }
   assert.deepEqual(found, []);
 });

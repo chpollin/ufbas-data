@@ -47,6 +47,16 @@ await test('checking, reloading and unchecking a result', async () => {
   assert.deepEqual(JSON.parse(window.localStorage.getItem('ufbas.datenkorb')), []);
 });
 
+await test('a storage that keeps nothing is reported, and the switch goes back', async () => {
+  const window = await open(built('search-navbar-dieb'), { url: searchUrl, scripts: ['datenkorb.js'] });
+  window.Storage.prototype.setItem = () => { throw new Error('QuotaExceededError'); };
+  const box = window.document.querySelector('.basket-check');
+  change(window, box, true);
+  assert.match(window.document.querySelector('.basket-status').textContent, /speichert den Datenkorb nicht/);
+  assert.equal(box.checked, false);
+  assert.equal(window.document.getElementById('datenkorbstatic').textContent, 'Datenkorb (0)');
+});
+
 await test('adding all results creates no duplicates', async () => {
   const window = await open(built('search-navbar-dieb'), { url: searchUrl, scripts: ['datenkorb.js'] });
   const boxes = window.document.querySelectorAll('.basket-check');

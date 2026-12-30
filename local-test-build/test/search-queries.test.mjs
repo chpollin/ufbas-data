@@ -69,6 +69,14 @@ await test('every search page finds the hits of production, apart from the liste
   assert.deepEqual(KNOWN.filter((d) => !found.includes(d)), [], 'listed differences that no longer occur');
 });
 
+await test('a category with a German and an English label gives each of its spans once, under the German one', async () => {
+  const { xml } = await queryXML('query:ufbas.kategorien', '$1|<http://gams.uni-graz.at/ufbas/#PersonKläger>');
+  const rows = [...xml.matchAll(/<result>[\s\S]*?<\/result>/g)].map((m) => m[0]);
+  assert.ok(rows.length > 0);
+  assert.deepEqual([...new Set(rows.map((r) => (/<label[^>]*>([^<]*)</.exec(r) || [])[1]))], ['Kläger']);
+  assert.equal(new Set(rows).size, rows.length);
+});
+
 await test('the hits that only production finds hold the term in an editors\' note of the entry and nowhere else', () => {
   for (const [, [term, list]] of Object.entries(NOTE)) {
     for (const id of list) {

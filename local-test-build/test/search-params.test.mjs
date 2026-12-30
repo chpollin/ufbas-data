@@ -23,6 +23,9 @@ await test('search params for the documented cases', async () => {
   assert.throws(() => window.ufbasSearch.buildParams({ terms: 'w[yi]n' }), /nur mit „Reguläre Ausdrücke“/, 'a pattern without the option');
   assert.ok(window.ufbasSearch.buildParams({ terms: 'w[yi]n', regex: true }), 'the same pattern with the option');
   assert.throws(() => window.ufbasSearch.buildParams({ terms: 'x', from: '15.3.1565' }), /JJJJ/);
+  assert.throws(() => window.ufbasSearch.buildParams({ from: '1566', to: '1564' }), /endet vor seinem Anfang/);
+  assert.ok(window.ufbasSearch.buildParams({ from: '1565-03', to: '1565' }), 'a month up to its own year');
+  assert.throws(() => window.ufbasSearch.buildParams({ terms: 'Dieb{2}', regex: true }), /Geschweifte Klammern/);
 });
 
 await test('invalid input shows the message at the form', async () => {
