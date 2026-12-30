@@ -12,7 +12,7 @@ template:
   url: https://dhcraft.org/Promptotyping/promptotyping-document/journal
 status: active
 created: 2026-09-23
-updated: 2026-12-25
+updated: 2026-12-30
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 5.5)
 related: [project.md, specification.md, plan.md]
@@ -205,3 +205,7 @@ From the knowledge folder at Git base `7631330` into a compact form. `testing.md
 ## 2026-12-25 korrigiert, user stories with identifiers and an occasion
 
 From a review of the stories against Scholar-Centred Design into [specification.md](specification.md#epics-and-user-stories). The stories have the identifiers US-01 to US-15 under their former names, each with an acceptance criterion, a status, its state today and a derivation, and the last one the benefit it lacked. The personas no longer wait for the editors, who are not consulted (ADR-16). The occasion for adopting personas and stories is the planned [user test](testing.md#user-test). The state today is taken from [testing.md](testing.md#stories) and the text of the query, without a run of the tests.
+
+## 2026-12-30 korrigiert, independent reviews and delivery
+
+From the operator's order of 2026-12-29 to finish the project locally, and from two reviewers with fresh context, one for the code and one for the interface, whose own counts from the TEI matched the site. The RDF derives a claim also from the marginal notes that name a guard without their category. The category query gave every span of a category with an English label twice, found by the code review and shown by a test on the former text. Fixed in the interface are values in the address that no filter knows, the focus after closing an entry and after a choice in a filter, a touch that turns into scrolling over the time axis, cut row labels, the days of a month in the contents by date, the silent loss of the Datenkorb in a browser that stores nothing, curly brackets and reversed periods in the search, and a hint to the categories on a search without hits. The operator's step list is [ANLEITUNG.md](../delivery/ANLEITUNG.md), corrected after the review for the archiving, the order of the branches and the way back. What stays open is in [plan.md](plan.md), the data findings in [data.md](data.md#data-quality).

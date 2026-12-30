@@ -39,7 +39,8 @@ The view reads the refactored RDF since 2026-10-21 (ADR-21, [testing.md](testing
 1. Look at the page on staging once `query:ufbas.exploration` is set, whether Blazegraph gives the answer of `exploration-rdf.test.mjs` for Diebstahl and Ausweisung and within what time.
 2. User test with readers of both personas along [testing.md](testing.md#user-test), recorded as a snapshot.
 3. The stories of Epic 3 ([specification.md](specification.md#epic-3-procedure-and-custody-g4-g5)). Query and view read marginal notes, durations, deadlines, amounts, place mentions, residence, cross-references and entry types, which the refactored RDF carries.
-4. From the reviews of 2026-09-29, the split by gender in the rows of the offence view, and the definition of a category on touch screens and for screen readers, which the tooltip in `data-tip` does not reach. Both change the view and go to the operator as a draft in the local preview first.
+4. The draft on the branch `entwurf-oberflaeche` answers the stories of Epic 3 with the views Turmlöse and Dauer, splits the rows of the offence view by gender and writes the definitions of categories under their values on request. It waits for the operator's acceptance in the local preview.
+5. From the independent reviews of 2026-12-30, left open because they need a decision or change accepted parts: "ohne Sanktion" also covers entries whose Strafe is a compensation, an apology, an admonition or a threat, which only the tooltip says; some entries state a duration that no span codes (Eintrag-141 "32 tag gfangen glegen", 327, 330, 552), so the longest custody shown is the longest coded one; the tooltip of a filter value can cover "Erklärungen zeigen"; the table and its CSV have no column for the tower fee and the durations.
 
 ## Evaluation and workflow
 
@@ -53,6 +54,18 @@ The view reads the refactored RDF since 2026-10-21 (ADR-21, [testing.md](testing
 3. The phone layout of the edition, drafted on the branch `entwurf-oberflaeche` in both repositories (gams-www as worktree `ZIMLAB/ufbas-entwurf`, tested with `UFBAS_WWW` set to it). The draft puts the tools in a bar at the bottom of the window, the quick search behind a magnifier and the citation closed, with a browser check that requires the edition text on the first screen. A second round moves the view switch into the bar and the source icons to the citation, and the operator accepts it in the local preview before it is merged.
 4. Operator look on staging at the layout below 62rem, at the marks (1.5px, Orte 3px), at page head, entry heading, bookmark and tooltips, and confirmation of the acceptance sheet `local-test-build/abnahme.json` (question `op-ufbas-oberflaeche`). The vault anchor of that name left ACTIVE-WORK on 2026-10-21, where the staging check now stands as a next step of the entry Urfehdebücher der Stadt Basel (`project_id:: ufbas`).
 
+5. A changed fragment with a view in it, typed into the address of an open page, changes the entry only and not the view (`js/edition-views.js`). The list behind "Kategorien" of an entry does not close with Escape.
+
+## Project page
+
+The text of 2016 differs from the new views in ways a reader notices, found by the independent review of 2026-12-30. The operator decides whether the text gets a dated note, which is the recommendation, or is revised.
+
+1. The table of the tower fees counts Brucker 150, Köferlj 102, Bylger 24, Ylidorffer 16 and Veldbach 4, the view Turmlöse counts the annotated names of the marginal notes and gives 148, 114, 25, 27 and 5.
+2. Rack and Veldtbach are Ratsknecht in the table and Stadtknecht in the normalisation of the marginal notes.
+3. The text calls a formal ontology a desideratum, while the site now has one, and it counts 616 independent entries where the edition has 624 and the Exploration 622.
+4. "Turnlöse" beside "Turmlöse", the visible link texts "link Tatbestände", "link Strafen" and "link Schlagworte", and the typing errors "SPAQRL", "ausgwählten" and "zu geordnet".
+5. The suggested citation of the edition lacks a comma before "Basel/Graz".
+
 ## Ontology
 
 What is built is in [domain.md](domain.md#domain-ontology). Open:
@@ -64,7 +77,7 @@ What is built is in [domain.md](domain.md#domain-ontology). Open:
 
 Production still renders the 2017 site. The update waits until the Exploration view, the facsimile synopsis and the ontology with its RDF and search queries are built (ADR-19). Staging goes first where it is reachable, so that Blazegraph runs the new queries before production does. Every step is the operator's. The operator follows the German step list [ANLEITUNG.md](../delivery/ANLEITUNG.md), which also gives the way without staging and the way back.
 
-1. Push of gams-www to ZimLab `main`, after a passing `npm test` in ufbas-data, and sync of the gamsdev mirror.
+1. Archiving, before anything on production changes: the pages of 2017 with their data on Zenodo and `rdf/ufbas.1563.rdf` as datastream `RDF_2017` of `o:ufbas.1563`. Then push of gams-www to ZimLab `main`, after a passing `npm test` and a passing `saxon-check.mjs` in ufbas-data, and sync of the gamsdev mirror. An accepted branch `entwurf-oberflaeche` is merged in both repositories before, since its Exploration page needs the columns of its query.
 2. The settings of [Staging](#staging).
 3. `cirilo:ufbas/TORDF` on staging inline with the content of `gams/ufbas-TORDF-ontology.xsl` of ufbas-data, which derives the data of the edition and the concept scheme of the taxonomy.
 4. Re-ingest of `o:ufbas.kategorien` and `o:ufbas.1563` on staging from `tei/ufbas.kategorien.xml` and `tei/ufbas.1563.xml` of ufbas-data, the latter changed by the page images of ADR-34 ([architecture.md](architecture.md#ingest)), then `STYLESHEET` of `o:ufbas.kategorien` by hand to base + `ufbas-category.xsl`. Before the ingest the operator sets in the Cirilo preferences of TEI uploads "Upload images" off, "Create METS datastream" off and "Overwrite source document with expanded content" off. After it `ingest.log` names no image upload, and `TEI_SOURCE` of `o:ufbas.1563` keeps the external `graphic/@url` unchanged, so no image datastream was created. `THUMBNAIL` of `o:ufbas.1563` is read too, which the first `graphic` may have replaced. The edition page then shows the view "Text und Bild" instead of the note that stands in for it until the re-ingest.

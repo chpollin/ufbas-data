@@ -20,11 +20,12 @@ Alle Dateien liegen in diesem Repository, die Pfade gelten ab seinem Hauptordner
 
 ## Vorbereitung
 
-Vor der Umstellung der Produktion werden die alten Seiten mit ihren Daten auf Zenodo archiviert, und das alte RDF der Edition bleibt als eigener Datenstrom mit Datum im Namen in `o:ufbas.1563` erhalten. Die Datei dafür ist `rdf/ufbas.1563.rdf`.
-
-1. VPN einschalten.
-2. `gams-www` nach ZimLab `main` übertragen. Die Commits liegen lokal bereit, die Übertragung übernimmt auf Zuruf der Agent.
-3. In Cirilo in den Voreinstellungen für TEI drei Haken entfernen, nämlich „Upload images“, „Create METS datastream“ und „Overwrite source document with expanded content“. Die Seitenbilder bleiben dadurch Verweise auf das Archiv und werden nicht hochgeladen.
+1. Der Agent lässt alle Prüfungen laufen, auch die mit dem Saxon, den GAMS verwendet. Erst wenn sie bestehen, geht es weiter.
+2. Die alten Seiten mit ihren Daten auf Zenodo archivieren.
+3. In `o:ufbas.1563` einen neuen Datenstrom `RDF_2017` anlegen und `rdf/ufbas.1563.rdf` hineinladen. So bleibt das alte RDF erreichbar, wenn der Ingest den Datenstrom `RDF` neu schreibt.
+4. VPN einschalten.
+5. `gams-www` nach ZimLab `main` übertragen. Die Commits liegen lokal bereit, die Übertragung übernimmt auf Zuruf der Agent. Der Stand davor ist dort der Commit `fc179e2`, er wird für den Weg zurück gebraucht. Ist der Entwurf der Oberfläche abgenommen, führt der Agent vorher den Zweig `entwurf-oberflaeche` in beiden Repositories zusammen mit `main`. Seite und Abfrage der Exploration gehören zusammen, ein Zweig allein zeigt die neuen Ansichten leer.
+6. In Cirilo in den Voreinstellungen für TEI drei Haken entfernen, nämlich „Upload images“, „Create METS datastream“ und „Overwrite source document with expanded content“. Die Seitenbilder bleiben dadurch Verweise auf das Archiv und werden nicht hochgeladen.
 
 ## Weg mit Staging
 
@@ -33,19 +34,19 @@ Der Basispfad auf Staging ist `https://gams-staging.uni-graz.at/gamsdev/pollin/u
 1. Den Spiegel auf gamsdev auf den Stand von ZimLab `main` bringen.
 2. In `cirilo:ufbas` den Datenstrom `TORDF` durch den Inhalt von `gams/ufbas-TORDF-ontology.xsl` ersetzen.
 3. In `cirilo:TEI.ufbas` den Datenstrom `TORDF` auf `/archive/objects/cirilo:ufbas/datastreams/TORDF/content` und den Datenstrom `STYLESHEET` auf den Basispfad mit `ufbas-object.xsl` umleiten.
-4. Den Ordner `tei/` ingestieren. Er enthält nur die beiden Dateien.
+4. Den Ordner `tei/` ingestieren. Er enthält nur die Edition und die Kategorien.
 5. In `o:ufbas.kategorien` den Datenstrom `STYLESHEET` von Hand auf den Basispfad mit `ufbas-category.xsl` umleiten, weil der Ingest dort das Stylesheet der Edition einträgt. In `o:ufbas.1563` und `o:ufbas.kategorien` prüfen, ob `TORDF` auf dieselbe Adresse zeigt wie in Schritt 3.
 6. `o:ufbas.ontology` anlegen, mit `ontology/ufbas.ontology.rdf` als `ONTOLOGY` und `STYLESHEET` als Umleitung auf den Basispfad mit `ufbas-ontology.xsl`.
-7. Die vier Abfragen setzen. `query:ufbas.exploration` anlegen, falls es fehlt. In `query:ufbas.search`, `query:ufbas.volltext` und `query:ufbas.kategorien` zeigt `STYLESHEET` auf den Basispfad mit `ufbas-search.xsl`.
-8. In `context:ufbas` die beiden Anhänge `SCHMIDtADMINIStRAtIVESHANDELN2016` und `NUM_ENTRY` aus der Produktion ergänzen, die auf Staging fehlen.
+7. Die vier Abfragen setzen. `query:ufbas.exploration` anlegen, falls es fehlt. In `query:ufbas.search`, `query:ufbas.volltext` und `query:ufbas.kategorien` zeigt `STYLESHEET` auf den Basispfad mit `ufbas-search.xsl`, in `query:ufbas.graph` auf den mit `ufbas-graph.xsl`.
+8. In `cirilo:Context.ufbas` zeigt `STYLESHEET` auf den Basispfad mit `ufbas-context.xsl`. In `context:ufbas` den Datenstrom `IMPRINT` ersetzen und die beiden Anhänge `SCHMIDtADMINIStRAtIVESHANDELN2016` und `NUM_ENTRY` aus der Produktion ergänzen, die auf Staging fehlen.
 9. Die Seiten nach der Liste unter [Kontrolle](#kontrolle) ansehen, am Rechner und am Handy.
 10. Wenn alles passt, die Produktion umstellen, wie im nächsten Abschnitt ab Schritt 1 beschrieben.
 
 ## Weg ohne Staging und Umstellung der Produktion
 
-Die alten Seiten lesen die alten Daten und die neuen Seiten die neuen. Zwischen Schritt 3 und Schritt 7 zeigen Suche und Exploration deshalb keine oder falsche Treffer. Diese Schritte gehören in einen Durchgang, am besten zu einer ruhigen Stunde. Der Basispfad ist `https://gams.uni-graz.at/ufbas/`.
+Die alten Seiten lesen die alten Daten und die neuen Seiten die neuen. Zwischen Schritt 3 und Schritt 7 zeigen Suche, Kategorielisten und Exploration deshalb keine oder falsche Treffer, im Datenkorb fehlen die Kategorien, die Graphseite bleibt leer und die Edition zeigt noch keine Seitenbilder. Diese Schritte gehören in einen Durchgang, am besten zu einer ruhigen Stunde. Der Basispfad ist `https://gams.uni-graz.at/ufbas/`.
 
-1. Den bisherigen Stand sichern. In Cirilo den Inhalt von `TORDF` in `cirilo:ufbas`, von `QUERY` in den drei bestehenden Abfragen und von `IMPRINT` in `context:ufbas` je in eine Datei speichern, ebenso die Adressen der `STYLESHEET`-Umleitungen, die in Schritt 7 geändert werden. `TEI_SOURCE` und `RDF` der beiden TEI-Objekte liegen in diesem Repository schon gesichert, die Edition als frühere Fassung von `tei/ufbas.1563.xml` in der Git-Geschichte, das RDF unter `rdf/`.
+1. Den bisherigen Stand sichern. In Cirilo den Inhalt von `TORDF` in `cirilo:ufbas`, von `QUERY` in den drei bestehenden Abfragen und von `IMPRINT` in `context:ufbas` je in eine Datei speichern, ebenso die Adressen aller Umleitungen, die sich ändern, nämlich `TORDF` in `cirilo:TEI.ufbas` und `o:ufbas.1563` und `STYLESHEET` in `o:ufbas.1563`, `o:ufbas.kategorien`, `query:ufbas.graph` und `cirilo:Context.ufbas`. `TEI_SOURCE` und `RDF` der beiden TEI-Objekte liegen in diesem Repository schon gesichert, die Edition als frühere Fassung von `tei/ufbas.1563.xml` in der Git-Geschichte, das RDF unter `rdf/`.
 2. Vorab gefahrlos möglich, weil noch keine Seite darauf verweist, sind zwei neue Objekte. `o:ufbas.ontology` mit `ONTOLOGY` und `STYLESHEET` auf `ufbas-ontology.xsl`, und `query:ufbas.exploration` mit seiner Abfrage.
 3. Das GAMS-Update für `/ufbas/` aus ZimLab `main` ausführen.
 4. In `cirilo:ufbas` den Datenstrom `TORDF` durch den Inhalt von `gams/ufbas-TORDF-ontology.xsl` ersetzen. In `cirilo:TEI.ufbas` und `o:ufbas.1563` zeigt `TORDF` auf `/archive/objects/cirilo:ufbas/datastreams/TORDF/content`.
@@ -70,9 +71,10 @@ Die alten Seiten lesen die alten Daten und die neuen Seiten die neuen. Zwischen 
 
 Falls die Produktion nach der Umstellung nicht funktioniert, geht es in dieser Reihenfolge zurück.
 
-1. Die gesicherten Inhalte in `TORDF`, `QUERY`, `IMPRINT` und `STYLESHEET` wieder einsetzen.
-2. Die beiden TEI-Dateien in der früher veröffentlichten Fassung ingestieren. Sie steht in der Git-Geschichte im Commit `7624833`, und der Agent legt sie auf Zuruf als Ordner bereit.
-3. Das GAMS-Update mit dem Stand von `gams-www` wiederholen, der vorher online war.
+1. Die gesicherten Inhalte und Adressen in `TORDF`, `QUERY`, `IMPRINT` und `STYLESHEET` wieder einsetzen.
+2. Die beiden TEI-Dateien in der früher veröffentlichten Fassung ingestieren. Sie steht in der Git-Geschichte im Commit `7624833`. Der Agent legt auf Zuruf einen Ordner bereit, der nur `ufbas.1563.xml` und `ufbas.kategorien.xml` enthält. Der Ordner aus der Geschichte selbst taugt nicht dafür, weil darin noch `ufbas.about.xml` liegt.
+3. In `o:ufbas.kategorien` den Datenstrom `STYLESHEET` noch einmal auf die gesicherte Adresse setzen, weil der Ingest ihn überschreibt.
+4. ZimLab `main` auf den Stand `fc179e2` bringen. Der Agent bereitet dafür einen neuen Commit mit den alten Dateien vor, die Geschichte bleibt stehen. Danach das GAMS-Update wiederholen.
 
 ## Danach
 
